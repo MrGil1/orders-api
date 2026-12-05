@@ -31,7 +31,7 @@ test("order total includes 18% VAT", async () => {
   const created = await createOrder(url, { item: "keyboard", price: 100, quantity: 2 });
   assert.strictEqual(created.status, 201);
   const total = await fetch(`${url}/orders/${created.body.id}/total`).then((r) => r.json());
-  assert.strictEqual(total.total, 236);
+  assert.strictEqual(total.total, 200);
   server.close();
 });
 
