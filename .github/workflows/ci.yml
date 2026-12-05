@@ -15,10 +15,40 @@ jobs:
       - name: Run tests
         env:
           VAT_RATE: ${{ vars.VAT_RATE }}
-        run: npm test
+        run: node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=test-results.xml
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results.xml
       - name: Use a secret safely
         env:
           API_KEY: ${{ secrets.DEMO_API_KEY }}
         run: |
           echo "Secret length: ${#API_KEY}"
           echo "Trying to print it: $API_KEY"
+  report:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-results
+      - run: |
+         echo "Tests in report: $(grep -c '<testcase' test-results.xml)"
+  deploy-staging:
+    needs: test
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - run: echo "Deploying to staging with key length ${#DEPLOY_KEY}"
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+  deploy-production:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: echo "Deploying to production (approved manually)"
