@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: orders-api
-          image: ghcr.io/mrgil1/orders-api:65f7d9f8263027494516879ac0b981ed6a0805f0
+          image: ghcr.io/mrgil1/orders-api:15b6fa98bec06b39397e9d5f8172e6cccf0cd67a
           ports:
             - containerPort: 3000
           env:
