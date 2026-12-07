@@ -3,7 +3,6 @@ node_modules
 .github
 *.md
 .env
-Dockerfile
-compose.yaml
+
 k8s
 infra
